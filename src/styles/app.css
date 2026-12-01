@@ -199,3 +199,5 @@ a{color:var(--accent-text);text-decoration:none}a:hover{text-decoration:underlin
 .tools .group:last-child .ib .tip{left:auto;right:0;transform:none}
 @media (prefers-reduced-motion:reduce){.ib .tip{transition:none}}
 @media (max-width:1000px){.tools .group[aria-label=Camera] .ib:nth-child(n+2){display:none}.ib.wide span:not(.tip){display:none}.ib.wide{width:30px;padding:0}}
+.home-actions{display:flex;align-items:center;gap:6px}
+a.icon-btn{text-decoration:none}

@@ -9,7 +9,7 @@ import { loadModel, stepReading, stopStepReader } from '../importers/load';
 import { buildParts, visibility, type PartNode, type Parts } from '../viewer/parts';
 import type { ModelStats, Projection, SceneView, View } from '../viewer/scene';
 import { FileTree, TypeBadge } from './FileTree';
-import { Icon } from './icons';
+import { Icon, REPO_URL } from './icons';
 import { ModelTree } from './ModelTree';
 import { PartPanel } from './PartPanel';
 import { ViewToolbar, type Display } from './ViewToolbar';
@@ -248,6 +248,7 @@ export function RepoView({ route, navigate, dark, onToggleTheme, onHome }: {
         </nav>
         {ready && <span className="ref" title={`Commit ${ready.sha}`}><Icon name="branch" /><span className="mono">{ready.ref}</span><span className="sha mono">{ready.sha.slice(0, 7)}</span></span>}
         <div className="spacer" />
+        <a className="icon-btn" href={REPO_URL} target="_blank" rel="noopener" title="MeshBranch on GitHub" aria-label="MeshBranch on GitHub"><Icon name="github" /></a>
         <button className="icon-btn" onClick={onToggleTheme} title={dark ? 'Light theme' : 'Dark theme'} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}><Icon name={dark ? 'sun' : 'moon'} /></button>
         <button className="btn" onClick={copyLink}><Icon name="link" />Copy link</button>
       </header>
