@@ -1,0 +1,24 @@
+{
+  "name": "three-cad-measure",
+  "version": "0.1.0",
+  "description": "CAD-style measuring for three.js: snap to vertices, edges and faces; minimum, maximum and center distances.",
+  "license": "MIT",
+  "author": "Patrik Guerra",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "peerDependencies": {
+    "three": ">=0.160.0",
+    "three-mesh-bvh": ">=0.9.0"
+  },
+  "scripts": {
+    "test": "vitest run --root ../.. packages/three-cad-measure",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "keywords": ["three", "threejs", "measure", "measurement", "cad", "snap", "step", "distance"]
+}
