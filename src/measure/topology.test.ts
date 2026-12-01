@@ -60,3 +60,14 @@ describe('estimated faces (STL, OBJ)', () => {
     expect(meshTopology(plain(new THREE.BoxGeometry()), 2, [brepFaces])).toBeNull();
   });
 });
+
+describe('with the raycast tree (three-mesh-bvh)', () => {
+  it('keeps STEP faces when the tree is built in indirect mode', async () => {
+    const { computeBoundsTree } = await import('three-mesh-bvh');
+    const m = withFaces(new THREE.BoxGeometry(10, 20, 30));
+    computeBoundsTree.call(m.geometry, { indirect: true });
+    const t = meshTopology(m, 40)!;
+    expect(t.faces).toHaveLength(6);
+    expect(t.faces.every(f => f.shape.type === 'plane')).toBe(true);
+  });
+});

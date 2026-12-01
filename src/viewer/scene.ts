@@ -2,6 +2,12 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { ViewportGizmo, type GizmoOptions } from 'three-viewport-gizmo';
+import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from 'three-mesh-bvh';
+
+// Raycasts walk a bounding-volume tree (three-mesh-bvh) instead of every triangle.
+THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
+THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
+THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 // Z-up for everything, like CAD tools. The view cube reads this global to orient its clicks and drags;
 // without it, a click on a face rolls the camera around a Y-up axis and the next orbit jumps.
@@ -185,7 +191,10 @@ export class SceneView {
     const from = this.camera === this.ortho ? p.clone().addScaledVector(fwd, -this.camera.far / 2) : this.camera.position;
     const dir = p.clone().sub(from), dist = dir.length();
     this.ray.set(from, dir.normalize());
+    this.ray.far = dist; // only what lies in front of p matters
+    this.ray.firstHitOnly = true;
     const hit = this.ray.intersectObjects(this.meshes.filter(m => isShown(m)), false)[0];
+    this.ray.far = Infinity; this.ray.firstHitOnly = false;
     return !hit || hit.distance >= dist - tol;
   }
 
@@ -236,6 +245,8 @@ export class SceneView {
         mats(o).forEach(m => shared.add(m));
         o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone();
         o.userData.base = mats(o).map(m => ({ color: m.color.clone(), opacity: m.opacity, transparent: m.transparent, vertexColors: m.vertexColors }) satisfies Base);
+        // indirect: keep the triangle order, which the STEP face ranges (brep_faces) rely on.
+        o.geometry.computeBoundsTree({ indirect: true });
         this.meshes.push(o);
       });
       shared.forEach(m => m.dispose());
@@ -365,6 +376,7 @@ export class SceneView {
 function disposeTree(obj: THREE.Object3D) {
   obj.traverse(o => {
     if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) {
+      if (o.geometry.boundsTree) o.geometry.disposeBoundsTree();
       o.geometry.dispose();
       if (!(o instanceof THREE.LineSegments && o.parent instanceof THREE.Mesh)) for (const m of [o.material].flat()) m.dispose();
     }

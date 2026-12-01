@@ -2,10 +2,26 @@
   "name": "meshbranch",
   "version": "1.0.0",
   "description": "Browse, inspect and measure the 3D models (STEP, STL, OBJ) in any public GitHub repository, right in the browser.",
-  "keywords": ["3d-viewer", "step", "stl", "obj", "cad", "github", "threejs", "opencascade", "measure", "3d-printing"],
+  "keywords": [
+    "3d-viewer",
+    "step",
+    "stl",
+    "obj",
+    "cad",
+    "github",
+    "threejs",
+    "opencascade",
+    "measure",
+    "3d-printing"
+  ],
   "homepage": "https://patrikguerra.github.io/meshbranch/",
-  "repository": { "type": "git", "url": "https://github.com/PatrikGuerra/meshbranch.git" },
-  "bugs": { "url": "https://github.com/PatrikGuerra/meshbranch/issues" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PatrikGuerra/meshbranch.git"
+  },
+  "bugs": {
+    "url": "https://github.com/PatrikGuerra/meshbranch/issues"
+  },
   "author": "Patrik Guerra",
   "license": "MIT",
   "private": true,
@@ -21,6 +37,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0",
+    "three-mesh-bvh": "^0.10.0",
     "three-viewport-gizmo": "^2.2.0"
   },
   "devDependencies": {
