@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { brepFaces, meshTopology } from './topology';
+import { estimatedFaces, faceRanges, meshTopology, type FaceSource } from '../src/index';
+const brep = faceRanges(m => m.userData.brepFaces);
+const topo = (m: THREE.Mesh, d: number, s: FaceSource[] = [brep, estimatedFaces]) => meshTopology(m, d, s);
+
 
 // One B-rep face per geometry group, like occt-import-js gives for STEP files.
 function withFaces(g: THREE.BufferGeometry): THREE.Mesh {
@@ -11,7 +14,7 @@ function withFaces(g: THREE.BufferGeometry): THREE.Mesh {
 
 describe('meshTopology', () => {
   it('finds the faces, edges and corners of a box', () => {
-    const t = meshTopology(withFaces(new THREE.BoxGeometry(10, 20, 30)), 40)!;
+    const t = topo(withFaces(new THREE.BoxGeometry(10, 20, 30)), 40)!;
     expect(t.faces).toHaveLength(6);
     expect(t.faces.every(f => f.shape.type === 'plane')).toBe(true);
     expect(t.edges).toHaveLength(12);
@@ -24,7 +27,7 @@ describe('meshTopology', () => {
   });
 
   it('finds a cylinder, its two circles and their centers', () => {
-    const t = meshTopology(withFaces(new THREE.CylinderGeometry(3, 3, 10, 48)), 12)!;
+    const t = topo(withFaces(new THREE.CylinderGeometry(3, 3, 10, 48)), 12)!;
     const kinds = t.faces.map(f => f.shape.type).sort();
     expect(kinds).toEqual(['cylinder', 'plane', 'plane']);
     const cyl = t.faces.find(f => f.shape.type === 'cylinder')!.shape as { radius: number; axis: THREE.Vector3 };
@@ -43,21 +46,21 @@ describe('estimated faces (STL, OBJ)', () => {
   const plain = (g: THREE.BufferGeometry) => new THREE.Mesh(g.toNonIndexed());
 
   it('finds the 6 sides of a box', () => {
-    const t = meshTopology(plain(new THREE.BoxGeometry(10, 20, 30)), 40)!;
+    const t = topo(plain(new THREE.BoxGeometry(10, 20, 30)), 40)!;
     expect(t.faces).toHaveLength(6);
     expect(t.edges).toHaveLength(12);
     expect(t.vertices.filter(v => v.label === 'Vertex')).toHaveLength(8);
   });
 
   it('keeps a cylinder side as one face and finds its radius', () => {
-    const t = meshTopology(plain(new THREE.CylinderGeometry(3, 3, 10, 48)), 12)!;
+    const t = topo(plain(new THREE.CylinderGeometry(3, 3, 10, 48)), 12)!;
     expect(t.faces.map(f => f.shape.type).sort()).toEqual(['cylinder', 'plane', 'plane']);
     const c = t.edges.filter(e => e.shape.type === 'circle');
     expect(c).toHaveLength(2);
   });
 
   it('can be turned off', () => {
-    expect(meshTopology(plain(new THREE.BoxGeometry()), 2, [brepFaces])).toBeNull();
+    expect(topo(plain(new THREE.BoxGeometry()), 2, [brep])).toBeNull();
   });
 });
 
@@ -66,7 +69,7 @@ describe('with the raycast tree (three-mesh-bvh)', () => {
     const { computeBoundsTree } = await import('three-mesh-bvh');
     const m = withFaces(new THREE.BoxGeometry(10, 20, 30));
     computeBoundsTree.call(m.geometry, { indirect: true });
-    const t = meshTopology(m, 40)!;
+    const t = topo(m, 40)!;
     expect(t.faces).toHaveLength(6);
     expect(t.faces.every(f => f.shape.type === 'plane')).toBe(true);
   });

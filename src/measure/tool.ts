@@ -1,12 +1,14 @@
 import type * as THREE from 'three';
 import type { SceneView } from '../viewer/scene';
-import { MeasureHost, measure, type Entity, type Row } from 'three-cad-measure';
+import { buildTopology, estimatedFaces, faceRanges, MeasureHost, measure, type Entity, type Row, type Topology } from 'three-cad-measure';
 import { COLORS, disposeGroup, disposeOverlayCache, drawEntity, drawRows, setOverlayScale } from './overlay';
 import { pickTopology } from './picker';
-import { buildTopology, type Topology } from './topology';
 
 export type MeasureState = { a: Entity | null; b: Entity | null; hover: Entity | null; rows: Row[] };
 export type Picker = (host: MeasureHost, e: MouseEvent, opts: { snap: boolean; scale: number }) => Entity | null;
+
+// STEP faces: the reader stores occt-import-js brep_faces on each mesh (src/importers/load.ts).
+const brepFaces = faceRanges(mesh => mesh.userData.brepFaces as Int32Array | undefined);
 
 const same = (x: Entity | null, y: Entity | null) => !!x && !!y && (x === y ||
   (x.kind === 'vertex' && y.kind === 'vertex' && x.p.distanceToSquared(y.p) < 1e-12));
@@ -25,7 +27,7 @@ export class MeasureTool {
   constructor(private view: SceneView, private onChange: (s: MeasureState) => void) {
     this.host = new MeasureHost({ camera: () => view.cam, domElement: view.canvas, meshes: () => view.modelMeshes() });
     setOverlayScale(this.host.diagonal());
-    this.topo = buildTopology(this.host.meshes(), this.host.diagonal());
+    this.topo = buildTopology(this.host.meshes(), this.host.diagonal(), [brepFaces, estimatedFaces]);
     view.setTool(this);
   }
 

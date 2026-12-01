@@ -7,3 +7,4 @@ export { angleBetween, axisOf, direction, edgeCenter, maxPair, minPair, segSeg, 
 export { estimatedFaces } from './estimate';
 export { arcLength, distanceRow, measure, mm } from './measure';
 export { MeasureHost, type HostOptions } from './host';
+export { buildTopology, faceRanges, meshTopology, type MeshTopology, type Topology } from './topology';
