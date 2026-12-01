@@ -15,6 +15,7 @@ const paths = {
   part: <rect x="4" y="4" width="16" height="16" rx="2" />,
   panel: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /></>,
   x: <path d="M6 6l12 12M18 6L6 18" />,
+  github: <path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />,
   // Viewer toolbar (mock/toolbar.html)
   persp: <><path d="M3 7l18-3v16L3 17z" /><path d="M3 12h18M9 6v12M15 5v14" opacity=".45" /></>,
   ortho: <><rect x="3" y="5" width="18" height="14" rx="1" /><path d="M3 12h18M9 5v14M15 5v14" opacity=".45" /></>,
@@ -34,3 +35,5 @@ export type IconName = keyof typeof paths;
 export function Icon({ name, size }: { name: IconName; size?: number }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" style={size ? { width: size, height: size } : undefined}>{paths[name]}</svg>;
 }
+
+export const REPO_URL = 'https://github.com/PatrikGuerra/meshbranch';

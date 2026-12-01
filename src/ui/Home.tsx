@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { parseRepoInput, type RepoTarget } from '../app/route';
-import { Icon } from './icons';
+import { Icon, REPO_URL } from './icons';
 
 // One-click examples: links straight to a STEP assembly and to a repo with many branches.
 const EXAMPLES = [
@@ -22,7 +22,10 @@ export function Home({ onOpen, dark, onToggleTheme }: { onOpen: (r: RepoTarget) 
     <div className="home">
       <div className="home-top">
         <div className="brand plain"><Icon name="logo" />MeshBranch</div>
-        <button className="icon-btn" onClick={onToggleTheme} title={dark ? 'Light theme' : 'Dark theme'} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}><Icon name={dark ? 'sun' : 'moon'} /></button>
+        <span className="home-actions">
+          <a className="btn" href={REPO_URL} target="_blank" rel="noopener"><Icon name="github" />GitHub</a>
+          <button className="icon-btn" onClick={onToggleTheme} title={dark ? 'Light theme' : 'Dark theme'} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}><Icon name={dark ? 'sun' : 'moon'} /></button>
+        </span>
       </div>
       <main className="home-main">
         <h1>Browse the 3D models in any GitHub repository</h1>
@@ -38,7 +41,7 @@ export function Home({ onOpen, dark, onToggleTheme }: { onOpen: (r: RepoTarget) 
         </div>
         <div className="features">
           <div className="feature"><Icon name="parts" /><h3>Parts you can toggle</h3><p>See the assembly tree of a STEP file. Hide, isolate, recolor or make any part see-through.</p></div>
-          <div className="feature"><Icon name="branch" /><h3>Branch aware</h3><p>Switch branches and get told when one has newer 3D files than yours. Every view has its own link.</p></div>
+          <div className="feature"><Icon name="branch" /><h3>Measure like in CAD</h3><p>Distances between vertices, edges and faces, with snapping: minimum, maximum, center and angle. Every view has its own link.</p></div>
           <div className="feature"><Icon name="lock" /><h3>No sign-in, no upload</h3><p>Runs in your browser. Files come straight from GitHub and never leave your machine.</p></div>
         </div>
       </main>
