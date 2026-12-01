@@ -1,8 +1,11 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { arcLength, measure } from './measure';
-import { meshTopology } from './topology';
-import type { Vertex } from './types';
+import { arcLength } from '../src/measure';
+import { meshTopology } from '../src/topology';
+import { estimatedFaces, faceRanges, measure, type FaceSource, type Vertex } from '../src/index';
+const brep = faceRanges(m => m.userData.brepFaces);
+const topo = (m: THREE.Mesh, d: number, s: FaceSource[] = [brep, estimatedFaces]) => meshTopology(m, d, s);
+
 
 function withFaces(g: THREE.BufferGeometry): THREE.Mesh {
   const m = new THREE.Mesh(g);
@@ -28,8 +31,8 @@ describe('measure points', () => {
 });
 
 describe('measure one item', () => {
-  const t = meshTopology(withFaces(new THREE.CylinderGeometry(3, 3, 10, 48)), 12)!;
-  const box = meshTopology(withFaces(new THREE.BoxGeometry(10, 20, 30)), 40)!;
+  const t = topo(withFaces(new THREE.CylinderGeometry(3, 3, 10, 48)), 12)!;
+  const box = topo(withFaces(new THREE.BoxGeometry(10, 20, 30)), 40)!;
   const row = (rows: { label: string; value: string }[], l: string) => rows.find(r => r.label === l)?.value;
 
   it('gives radius, diameter and exact length of a circle', () => {
@@ -55,7 +58,7 @@ describe('measure one item', () => {
 });
 
 describe('measure two items', () => {
-  const at = (g: THREE.BufferGeometry, x: number) => { const m = withFaces(g); m.position.x = x; return meshTopology(m, 60)!; };
+  const at = (g: THREE.BufferGeometry, x: number) => { const m = withFaces(g); m.position.x = x; return topo(m, 60)!; };
   // Two 10 mm cubes with a 12.4 mm gap between the facing sides.
   const left = at(new THREE.BoxGeometry(10, 10, 10), 0), right = at(new THREE.BoxGeometry(10, 10, 10), 22.4);
   const faceAtX = (t: ReturnType<typeof at>, x: number) => t.faces.find(f => Math.abs(f.centroid.x - x) < 1e-6)!;

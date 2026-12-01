@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { classifyEdge, classifyFace } from './classify';
 import { estimatedFaces } from './estimate';
-import type { Edge, Face, Vertex } from './types';
+import type { Edge, Face, FaceSource, Vertex } from './types';
 
 export type MeshTopology = {
   faceOfTri: Int32Array; // triangle -> index into faces (-1: none)
@@ -11,12 +11,10 @@ export type MeshTopology = {
 };
 export type Topology = Map<THREE.Mesh, MeshTopology>;
 
-// Face id per triangle. STEP gives B-rep face ranges; STL and OBJ get faces estimated from the triangles.
-// corners: welded corner ids, 3 per triangle; weldPos: x, y, z per welded id.
-export type FaceSource = (mesh: THREE.Mesh, triCount: number, corners: Uint32Array, weldPos: ArrayLike<number>) => Int32Array | null;
-
-export const brepFaces: FaceSource = (mesh, triCount) => {
-  const r = mesh.userData.brepFaces as Int32Array | undefined;
+// Faces from known triangle ranges, such as the B-rep faces a STEP reader gives (occt-import-js brep_faces).
+// ranges(mesh): [first, last] triangle of each face, flat; null when the mesh has none.
+export const faceRanges = (ranges: (mesh: THREE.Mesh) => ArrayLike<number> | null | undefined): FaceSource => (mesh, triCount) => {
+  const r = ranges(mesh);
   if (!r) return null;
   const out = new Int32Array(triCount).fill(-1);
   for (let f = 0; f < r.length / 2; f++) for (let t = r[2 * f]; t <= r[2 * f + 1] && t < triCount; t++) out[t] = f;
@@ -24,7 +22,7 @@ export const brepFaces: FaceSource = (mesh, triCount) => {
 };
 
 // shortcut: runs on the page thread when Measure is first turned on; move to a worker if big models stall.
-export function buildTopology(meshes: readonly THREE.Mesh[], diagonal: number, faceSources: FaceSource[] = [brepFaces, estimatedFaces]): Topology {
+export function buildTopology(meshes: readonly THREE.Mesh[], diagonal: number, faceSources: FaceSource[] = [estimatedFaces]): Topology {
   const out: Topology = new Map();
   for (const mesh of meshes) {
     const t = meshTopology(mesh, diagonal, faceSources);
@@ -33,7 +31,7 @@ export function buildTopology(meshes: readonly THREE.Mesh[], diagonal: number, f
   return out;
 }
 
-export function meshTopology(mesh: THREE.Mesh, diagonal: number, faceSources: FaceSource[] = [brepFaces, estimatedFaces]): MeshTopology | null {
+export function meshTopology(mesh: THREE.Mesh, diagonal: number, faceSources: FaceSource[] = [estimatedFaces]): MeshTopology | null {
   mesh.updateWorldMatrix(true, false);
   const g = mesh.geometry, attr = g.attributes.position, idx = g.index;
   const triCount = (idx ? idx.count : attr.count) / 3;

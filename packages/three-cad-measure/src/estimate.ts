@@ -1,4 +1,4 @@
-import type { FaceSource } from './topology';
+import type { FaceSource } from './types';
 
 const SHARP = Math.cos((20 * Math.PI) / 180); // a crease sharper than 20° splits two faces
 const FLAT = Math.cos((0.5 * Math.PI) / 180); // triangles this close count as one plane
