@@ -80,6 +80,7 @@ export class MeasureTool extends THREE.EventDispatcher<Events> {
   topology(): Topology {
     if (!this.topo) {
       this.host.refresh();
+      if (!this.host.meshes().every(m => m.geometry.boundsTree)) console.warn('three-cad-measure: three-mesh-bvh is not on for every mesh; picking will be slow. See the README.');
       setOverlayScale(this.host.diagonal());
       this.topo = buildTopology(this.host.meshes(), this.host.diagonal(), this.opts.faceSources ?? [estimatedFaces]);
     }

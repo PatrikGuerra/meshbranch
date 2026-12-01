@@ -2,7 +2,7 @@
 
 Este documento descreve como tirar o medidor de distâncias de dentro do site e transformá-lo num pacote próprio, ainda dentro deste repositório. A ideia é que, mais tarde, o pacote possa ir para um repositório separado e ser publicado no npm, sem mudar o código do site.
 
-Status: plano. Nada foi programado ainda.
+Status: P1–P7 feitos (PRs #12–#18). Falta publicar no npm e mover para outro repo (seção 9).
 
 ## 1. Objetivo
 
@@ -174,7 +174,7 @@ Cada passo é uma PR. Depois de cada um, o site precisa continuar igual: testes 
 
 2. Criar o repositório novo e enviar essa branch para ele.
 3. Publicar no npm: `npm publish` (exige conta no npm, feito pelo dono).
-4. No MeshBranch: apagar `packages/three-cad-measure/`, tirar o `"workspaces"`, e instalar `three-cad-measure` do npm. O código do site não muda.
+4. No MeshBranch: apagar `packages/three-cad-measure/`, tirar o `"workspaces"`, o alias do Vite e o `paths` do tsconfig, e instalar `three-cad-measure` do npm. O resto do código do site não muda.
 
 ## 10. Riscos
 
@@ -183,7 +183,7 @@ Cada passo é uma PR. Depois de cada um, o site precisa continuar igual: testes 
 | Quebrar o medidor ao mover arquivos | um passo por PR, com a validação da seção 8 em cada um |
 | Versões diferentes do three.js no site e no pacote | `three` como peer dependency; o site é quem instala |
 | Quem usa esquecer de ligar o three-mesh-bvh | o `MeasureTool` avisa no console e funciona mais devagar, sem quebrar |
-| Mudanças futuras do three.js (por exemplo, o `CSS2DRenderer`) | testes do pacote rodam na CI contra a versão mínima e a mais nova |
+| Mudanças futuras do three.js (por exemplo, o `CSS2DRenderer`) | a CI roda os testes e o build do pacote com a versão do three.js do site; testar também a versão mínima fica para quando o pacote tiver repo próprio |
 | Manter o pacote depois de publicado | só depois da mudança de repositório; até lá, ele segue as versões do site |
 
 ## 11. Fora deste plano
