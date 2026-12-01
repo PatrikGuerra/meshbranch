@@ -17,5 +17,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npx tsc --noEmit -p packages/three-cad-measure
       - run: npm test
       - run: npm run build
