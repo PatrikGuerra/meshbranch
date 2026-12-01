@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { arcLength, estimatedFaces, faceRanges, measure, meshTopology, type FaceSource, type Vertex } from '../src/index';
+import { arcLength } from '../src/measure';
+import { meshTopology } from '../src/topology';
+import { estimatedFaces, faceRanges, measure, type FaceSource, type Vertex } from '../src/index';
 const brep = faceRanges(m => m.userData.brepFaces);
 const topo = (m: THREE.Mesh, d: number, s: FaceSource[] = [brep, estimatedFaces]) => meshTopology(m, d, s);
 

@@ -1,0 +1,84 @@
+<!doctype html>
+<!-- Run `npm run build` in the package, serve the package folder
+     (e.g. `python -m http.server 8080 --bind 127.0.0.1`), then open http://127.0.0.1:8080/examples/basic.html -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>three-cad-measure: basic example</title>
+  <link rel="icon" href="data:," />
+  <style>
+    html, body { margin: 0; height: 100%; font: 14px system-ui, sans-serif; }
+    #view { position: relative; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+    #rows { position: absolute; top: 12px; left: 12px; background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 6px 10px; }
+    #rows:empty { display: none; }
+    /* Value labels and A/B tags drawn by the tool */
+    .m-label { font: 600 11.5px/1 ui-monospace, monospace; padding: 4px 7px; border-radius: 6px; background: #111827; color: #fff; }
+    .m-tag { font: 700 10px/1 sans-serif; padding: 3px 5px; border-radius: 5px; background: #fff; border: 1px solid #999; transform: translate(10px, -12px); }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+        "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.0/build/index.module.js",
+        "three-cad-measure": "../dist/index.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="view"><table id="rows"></table></div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from 'three-mesh-bvh';
+    import { MeasureTool } from 'three-cad-measure';
+
+    // Fast raycasts: the package expects three-mesh-bvh to be switched on by the app.
+    THREE.Mesh.prototype.raycast = acceleratedRaycast;
+    THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
+    THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
+
+    const view = document.getElementById('view');
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(devicePixelRatio);
+    view.prepend(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf3f4f6);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x888888, 2.5));
+    const camera = new THREE.PerspectiveCamera(45, 1, 1, 2000);
+    camera.position.set(120, -160, 120);
+    camera.up.set(0, 0, 1);
+    const controls = new OrbitControls(camera, renderer.domElement);
+
+    const mat = new THREE.MeshStandardMaterial({ color: 0x9ca3af });
+    const box = new THREE.Mesh(new THREE.BoxGeometry(60, 40, 20), mat);
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 40, 48).rotateX(Math.PI / 2), mat);
+    pin.position.set(60, 0, 10);
+    const meshes = [box, pin];
+    meshes.forEach(m => { m.geometry.computeBoundsTree(); scene.add(m); });
+
+    const tool = new MeasureTool({ scene, camera, domElement: renderer.domElement, meshes: () => meshes });
+    tool.enabled = true;
+    tool.addEventListener('change', e => {
+      document.getElementById('rows').innerHTML = e.state.rows
+        .map(r => `<tr><th align="left">${r.label}</th><td>${r.value}${r.approx ? ' ~' : ''}</td></tr>`).join('');
+    });
+
+    function resize() {
+      const { width, height } = view.getBoundingClientRect();
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(view);
+    renderer.setAnimationLoop(() => {
+      controls.update();
+      renderer.render(scene, camera);
+      tool.render(); // HTML value labels, after the WebGL frame
+    });
+  </script>
+</body>
+</html>
