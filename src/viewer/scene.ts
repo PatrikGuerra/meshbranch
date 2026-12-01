@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { ViewportGizmo, type GizmoOptions } from 'three-viewport-gizmo';
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from 'three-mesh-bvh';
 
@@ -100,29 +99,16 @@ export class SceneView {
     const down = { x: 0, y: 0 };
     canvas.addEventListener('pointerdown', e => { down.x = e.clientX; down.y = e.clientY; });
     canvas.addEventListener('pointerup', e => {
-      if (e.button !== 0 || Math.hypot(e.clientX - down.x, e.clientY - down.y) >= 4) return;
-      if (this.tool) this.tool.click(e); else this.onPick?.(this.pick(e), false);
+      if (e.button === 0 && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 4) this.onPick?.(this.pick(e), false);
     });
-    canvas.addEventListener('dblclick', e => { if (!this.tool) this.onPick?.(this.pick(e), true); });
-    // Hover runs at most once per frame.
-    let move: PointerEvent | null = null;
-    canvas.addEventListener('pointermove', e => {
-      if (!this.tool || e.buttons) return;
-      if (!move) requestAnimationFrame(() => { if (move && this.tool) this.tool.hover(move); move = null; });
-      move = e;
-    });
-    canvas.addEventListener('pointerleave', () => this.tool?.hover(null));
-    this.scene.add(this.overlay);
-    this.labels.domElement.className = 'labels';
-    el.appendChild(this.labels.domElement);
-    this.controls.addEventListener('change', () => this.viewListeners.forEach(f => f()));
+    canvas.addEventListener('dblclick', e => this.onPick?.(this.pick(e), true));
 
     const loop = () => {
       this.raf = requestAnimationFrame(loop);
       // Render only when something changed, so an idle viewer costs nothing.
       if (this.controls.update() || this.dirty) {
         this.renderer.render(this.scene, this.camera);
-        this.labels.render(this.scene, this.camera);
+        this.afterRender.forEach(f => f());
         this.gizmo.cameraUpdate().render(); // keep the cube turned like the camera, even after fit()
         this.dirty = false;
       }
@@ -130,13 +116,10 @@ export class SceneView {
     loop();
   }
 
-  // ----- Hooks for the measure tool (src/measure) -----
-  readonly overlay = new THREE.Group(); // drawn on top of the model, never picked
-  private labels = new CSS2DRenderer();
-  private viewListeners = new Set<() => void>();
-  private tool: { click(e: MouseEvent): void; hover(e: MouseEvent | null): void } | null = null;
-  setTool(tool: typeof this.tool) { this.tool = tool; this.renderer.domElement.style.cursor = tool ? 'crosshair' : ''; }
-  onViewChange(f: () => void): () => void { this.viewListeners.add(f); return () => { this.viewListeners.delete(f); }; }
+  // ----- Hooks for add-ons such as the measure tool (three-cad-measure) -----
+  private afterRender = new Set<() => void>();
+  onAfterRender(f: () => void): () => void { this.afterRender.add(f); return () => { this.afterRender.delete(f); }; }
+  get threeScene(): THREE.Scene { return this.scene; }
   get cam(): THREE.Camera { return this.camera; }
   get projection(): Projection { return this.camera === this.ortho ? 'ortho' : 'persp'; }
 
@@ -177,7 +160,6 @@ export class SceneView {
     const r = this.el.getBoundingClientRect();
     if (!r.width || !r.height) return;
     this.renderer.setSize(r.width, r.height, false);
-    this.labels.setSize(r.width, r.height);
     this.aspect = this.persp.aspect = r.width / r.height;
     this.persp.updateProjectionMatrix();
     this.setOrthoHalf(this.orthoHalf);
@@ -344,7 +326,6 @@ export class SceneView {
     this.edgeMat.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
-    this.labels.domElement.remove();
   }
 }
 

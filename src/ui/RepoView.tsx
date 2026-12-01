@@ -14,8 +14,7 @@ import { ModelTree } from './ModelTree';
 import { PartPanel } from './PartPanel';
 import { ViewToolbar, type Display } from './ViewToolbar';
 import { MeasurePanel } from './MeasurePanel';
-import { MeasureTool, type MeasureState } from '../measure/tool';
-import type { Entity } from 'three-cad-measure';
+import { MeasureTool, estimatedFaces, faceRanges, type Entity, type MeasureState } from 'three-cad-measure';
 import { useStoredFlag } from './useStoredFlag';
 import { Viewer } from './Viewer';
 
@@ -178,14 +177,15 @@ export function RepoView({ route, navigate, dark, onToggleTheme, onHome }: {
   const isolateRef = useRef(isolate);
   isolateRef.current = isolate;
   useEffect(() => { view?.setHighlight(selected?.meshes ?? []); }, [view, selected]);
+  const [measuring, setMeasuring] = useState(false);
   useEffect(() => {
-    if (!view) return;
+    if (!view || measuring) return; // measure clicks must not select parts
     view.onPick = (mesh, double) => {
       const n = mesh ? parts?.byMesh.get(mesh) ?? null : null;
       if (double && n) isolateRef.current(n); else setSelected(n);
     };
     return () => { view.onPick = null; };
-  }, [view, parts]);
+  }, [view, parts, measuring]);
 
   // Solid, solid with edges or wireframe for the whole model; drops the per-part view modes.
   const setDisplay = (d: Display) => { view?.clearPartModes(); setModes(m => ({ ...m, edges: d === 'edges', wire: d === 'wire' })); };
@@ -195,17 +195,23 @@ export function RepoView({ route, navigate, dark, onToggleTheme, onHome }: {
   useEffect(() => { view?.setProjection(projection); }, [view, projection]);
 
   // ----- Measure mode (docs/MEASURE.md) -----
-  const [measuring, setMeasuring] = useState(false);
   const [mstate, setMstate] = useState<MeasureState | null>(null);
   const tool = useRef<MeasureTool | null>(null);
+  const ink = dark ? 0xe7e9ee : 0x111827;
   useEffect(() => {
     if (!measuring || !view || !parts) return;
-    const t = tool.current = new MeasureTool(view, s => setMstate({ ...s }));
-    t.dark = dark;
+    const t = tool.current = new MeasureTool({
+      scene: view.threeScene, camera: () => view.cam, domElement: view.canvas, meshes: () => view.modelMeshes(),
+      faceSources: [faceRanges(m => m.userData.brepFaces as Int32Array | undefined), estimatedFaces],
+      requestRender: () => view.touch(), ink,
+    });
+    t.addEventListener('change', e => setMstate({ ...e.state }));
+    t.enabled = true;
+    const off = view.onAfterRender(() => t.render());
     setMstate({ ...t.state });
-    return () => { t.dispose(); tool.current = null; setMstate(null); };
-  }, [measuring, view, parts]); // eslint-disable-line react-hooks/exhaustive-deps -- dark is applied below
-  useEffect(() => { if (tool.current) { tool.current.dark = dark; tool.current.redraw(); } }, [dark]);
+    return () => { off(); t.dispose(); tool.current = null; setMstate(null); };
+  }, [measuring, view, parts]); // eslint-disable-line react-hooks/exhaustive-deps -- ink is applied below
+  useEffect(() => { tool.current?.setInk(ink); }, [ink]);
   const partName = (e: Entity) => parts?.byMesh.get(e.mesh)?.name;
 
   useEffect(() => {

@@ -8,3 +8,6 @@ export { estimatedFaces } from './estimate';
 export { arcLength, distanceRow, measure, mm } from './measure';
 export { MeasureHost, type HostOptions } from './host';
 export { buildTopology, faceRanges, meshTopology, type MeshTopology, type Topology } from './topology';
+export { pickCorner, pickTopology, SNAP_PX } from './picker';
+export { COLORS } from './overlay';
+export { MeasureTool, type MeasureState, type MeasureToolOptions, type Picker } from './tool';
