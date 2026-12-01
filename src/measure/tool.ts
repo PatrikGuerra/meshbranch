@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import type { SceneView } from '../viewer/scene';
 import { measure } from './measure';
-import { COLORS, disposeGroup, drawEntity, drawRows, setOverlayScale } from './overlay';
+import { COLORS, disposeGroup, disposeOverlayCache, drawEntity, drawRows, setOverlayScale } from './overlay';
 import { pickTopology } from './picker';
 import { buildTopology, type Topology } from './topology';
 import type { Entity, Row } from './types';
@@ -41,7 +41,7 @@ export class MeasureTool {
       this.view.overlay.add(this.hoverLayer);
     }
     this.view.touch();
-    this.onChange(this.state);
+    // No onChange here: the panel shows only A, B and the rows, so hover must not re-render React.
   }
 
   click(e: MouseEvent) {
@@ -79,6 +79,7 @@ export class MeasureTool {
   dispose() {
     if (this.layer) disposeGroup(this.layer);
     if (this.hoverLayer) disposeGroup(this.hoverLayer);
+    disposeOverlayCache();
     this.view.setTool(null);
     this.view.touch();
   }
