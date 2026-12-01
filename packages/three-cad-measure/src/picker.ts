@@ -1,17 +1,17 @@
 import * as THREE from 'three';
-import type { SceneView } from '../viewer/scene';
+import type { MeasureHost } from './host';
 import type { MeshTopology, Topology } from './topology';
-import type { Edge, Entity } from 'three-cad-measure';
+import type { Edge, Entity } from './types';
 
 export const SNAP_PX = { vertex: 10, point: 8, edge: 6 };
 
 // Corners of the triangle under the pointer: the nearest within SNAP_PX.vertex becomes a vertex.
 // This is the fallback snap for meshes without topology.
-export function pickCorner(view: SceneView, e: { clientX: number; clientY: number }, scale = 1): Entity | null {
+export function pickCorner(view: MeasureHost, e: { clientX: number; clientY: number }, scale = 1): Entity | null {
   const hit = view.raycastAt(e)[0];
   if (!hit || hit.faceIndex == null) return null;
   const mesh = hit.object, g = mesh.geometry, pos = g.attributes.position, idx = g.index;
-  const r = view.canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  const r = view.domElement.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
   let best: THREE.Vector3 | null = null, bestD = SNAP_PX.vertex * scale;
   for (let k = 0; k < 3; k++) {
     const i = idx ? idx.getX(hit.faceIndex * 3 + k) : hit.faceIndex * 3 + k;
@@ -60,14 +60,14 @@ function screenOf(t: MeshTopology, key: string, cam: THREE.Camera, w: number, h:
 // Snap with priority: vertex, then midpoint or center, then edge, then the face under the cursor (docs/MEASURE.md 5.1).
 // Candidates come from every mesh the cursor ray crosses. Only the nearest candidates are checked for
 // being hidden (each check is a raycast), nearest first, so a hover costs one or two raycasts.
-export function pickTopology(view: SceneView, topo: Topology, e: { clientX: number; clientY: number }, snap: boolean, scale = 1): Entity | null {
+export function pickTopology(view: MeasureHost, topo: Topology, e: { clientX: number; clientY: number }, snap: boolean, scale = 1): Entity | null {
   const hits = view.raycastAt(e);
   const hit = hits[0];
   if (!hit) return null;
   const hitTopo = topo.get(hit.object);
   if (!hitTopo) return pickCorner(view, e, scale);
-  const r = view.canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-  const tol = view.modelDiagonal() * 1e-3, cam = view.cam;
+  const r = view.domElement.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  const tol = view.diagonal() * 1e-3, cam = view.camera;
   if (snap) {
     cam.updateMatrixWorld();
     const key = `${r.width}x${r.height}:${cam.matrixWorld.elements.join(',')}:${cam.projectionMatrix.elements.join(',')}`;
