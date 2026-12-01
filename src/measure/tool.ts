@@ -1,12 +1,12 @@
 import type * as THREE from 'three';
 import type { SceneView } from '../viewer/scene';
-import { measure, type Entity, type Row } from 'three-cad-measure';
+import { MeasureHost, measure, type Entity, type Row } from 'three-cad-measure';
 import { COLORS, disposeGroup, disposeOverlayCache, drawEntity, drawRows, setOverlayScale } from './overlay';
 import { pickTopology } from './picker';
 import { buildTopology, type Topology } from './topology';
 
 export type MeasureState = { a: Entity | null; b: Entity | null; hover: Entity | null; rows: Row[] };
-export type Picker = (view: SceneView, e: MouseEvent, opts: { snap: boolean; scale: number }) => Entity | null;
+export type Picker = (host: MeasureHost, e: MouseEvent, opts: { snap: boolean; scale: number }) => Entity | null;
 
 const same = (x: Entity | null, y: Entity | null) => !!x && !!y && (x === y ||
   (x.kind === 'vertex' && y.kind === 'vertex' && x.p.distanceToSquared(y.p) < 1e-12));
@@ -19,18 +19,20 @@ export class MeasureTool {
   private layer: THREE.Object3D | null = null;
   private hoverLayer: THREE.Object3D | null = null;
   readonly topo: Topology;
-  picker: Picker = (v, e, o) => pickTopology(v, this.topo, e, o.snap, o.scale);
+  readonly host: MeasureHost;
+  picker: Picker = (h, e, o) => pickTopology(h, this.topo, e, o.snap, o.scale);
 
   constructor(private view: SceneView, private onChange: (s: MeasureState) => void) {
-    setOverlayScale(view.modelDiagonal());
-    this.topo = buildTopology(view.modelMeshes(), view.modelDiagonal());
+    this.host = new MeasureHost({ camera: () => view.cam, domElement: view.canvas, meshes: () => view.modelMeshes() });
+    setOverlayScale(this.host.diagonal());
+    this.topo = buildTopology(this.host.meshes(), this.host.diagonal());
     view.setTool(this);
   }
 
   private scale(e: MouseEvent) { return (e as PointerEvent).pointerType === 'touch' ? 2 : 1; }
 
   hover(e: MouseEvent | null) {
-    const h = e ? this.picker(this.view, e, { snap: !e.altKey, scale: this.scale(e) }) : null;
+    const h = e ? this.picker(this.host, e, { snap: !e.altKey, scale: this.scale(e) }) : null;
     if (same(h, this.state.hover) || (!h && !this.state.hover)) return;
     this.state = { ...this.state, hover: h };
     if (this.hoverLayer) disposeGroup(this.hoverLayer);
@@ -44,7 +46,7 @@ export class MeasureTool {
   }
 
   click(e: MouseEvent) {
-    const p = this.picker(this.view, e, { snap: !e.altKey, scale: this.scale(e) });
+    const p = this.picker(this.host, e, { snap: !e.altKey, scale: this.scale(e) });
     let { a, b } = this.state;
     if (!p) { a = b = null; }
     else if (same(p, a)) { a = b; b = null; }
@@ -67,7 +69,7 @@ export class MeasureTool {
   redraw() {
     if (this.layer) disposeGroup(this.layer);
     if (this.hoverLayer) { disposeGroup(this.hoverLayer); this.hoverLayer = null; }
-    const g = this.layer = drawRows(this.state.rows, this.focus, this.view.modelDiagonal() * 0.006, this.dark ? 0xe7e9ee : 0x111827);
+    const g = this.layer = drawRows(this.state.rows, this.focus, this.host.diagonal() * 0.006, this.dark ? 0xe7e9ee : 0x111827);
     if (this.state.a) g.add(drawEntity(this.state.a, COLORS.a, false, 'A'));
     if (this.state.b) g.add(drawEntity(this.state.b, COLORS.b, false, 'B'));
     this.view.overlay.add(g);

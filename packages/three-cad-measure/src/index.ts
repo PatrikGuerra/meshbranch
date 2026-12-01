@@ -6,3 +6,4 @@ export { classifyEdge, classifyFace, eigen3 } from './classify';
 export { angleBetween, axisOf, direction, edgeCenter, maxPair, minPair, segSeg, shapeOf, type Pair } from './distance';
 export { estimatedFaces } from './estimate';
 export { arcLength, distanceRow, measure, mm } from './measure';
+export { MeasureHost, type HostOptions } from './host';

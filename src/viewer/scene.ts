@@ -172,31 +172,6 @@ export class SceneView {
   }
   get canvas(): HTMLCanvasElement { return this.renderer.domElement; }
   modelMeshes(): readonly THREE.Mesh[] { return this.meshes; }
-  modelDiagonal(): number { return this.box.isEmpty() ? 1 : this.box.getSize(new THREE.Vector3()).length(); }
-  // Hits on visible meshes under a pointer, nearest first.
-  raycastAt(e: { clientX: number; clientY: number }): THREE.Intersection<THREE.Mesh>[] {
-    const r = this.canvas.getBoundingClientRect();
-    this.ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), this.camera);
-    return this.ray.intersectObjects(this.meshes.filter(m => isShown(m)), false) as THREE.Intersection<THREE.Mesh>[];
-  }
-  // A world point in canvas pixels (z > 1 means behind the camera).
-  toScreen(p: THREE.Vector3): { x: number; y: number; z: number } {
-    const v = p.clone().project(this.camera), r = this.canvas.getBoundingClientRect();
-    return { x: (v.x + 1) / 2 * r.width, y: (1 - v.y) / 2 * r.height, z: v.z };
-  }
-  // True when nothing visible sits between the camera and p.
-  isVisiblePoint(p: THREE.Vector3, tol: number): boolean {
-    // Perspective rays start at the eye; orthographic rays run parallel to the view direction.
-    const fwd = this.camera.getWorldDirection(new THREE.Vector3());
-    const from = this.camera === this.ortho ? p.clone().addScaledVector(fwd, -this.camera.far / 2) : this.camera.position;
-    const dir = p.clone().sub(from), dist = dir.length();
-    this.ray.set(from, dir.normalize());
-    this.ray.far = dist; // only what lies in front of p matters
-    this.ray.firstHitOnly = true;
-    const hit = this.ray.intersectObjects(this.meshes.filter(m => isShown(m)), false)[0];
-    this.ray.far = Infinity; this.ray.firstHitOnly = false;
-    return !hit || hit.distance >= dist - tol;
-  }
 
   private resize() {
     const r = this.el.getBoundingClientRect();
