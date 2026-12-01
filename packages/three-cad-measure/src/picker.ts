@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import type { MeasureHost } from 'three-cad-measure';
+import type { MeasureHost } from './host';
 import type { MeshTopology, Topology } from './topology';
-import type { Edge, Entity } from 'three-cad-measure';
+import type { Edge, Entity } from './types';
 
 export const SNAP_PX = { vertex: 10, point: 8, edge: 6 };
 

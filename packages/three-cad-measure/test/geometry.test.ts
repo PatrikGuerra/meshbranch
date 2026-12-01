@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { classifyEdge, classifyFace, estimatedFaces, measure, segSeg, type Vertex } from '../src/index';
+import { classifyEdge, classifyFace } from '../src/classify';
+import { segSeg } from '../src/distance';
+import { estimatedFaces, measure, type Vertex } from '../src/index';
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 

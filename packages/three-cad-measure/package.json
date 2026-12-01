@@ -17,6 +17,7 @@
     "three-mesh-bvh": ">=0.9.0"
   },
   "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
     "test": "vitest run --root ../.. packages/three-cad-measure",
     "typecheck": "tsc --noEmit -p ."
   },
