@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MeasureState } from '../measure/tool';
-import type { Entity } from '../measure/types';
+import type { Entity } from 'three-cad-measure';
 import { Icon } from './icons';
 
 const POS_KEY = 'meshbranch-measure-pos';

@@ -23,3 +23,7 @@ export type Row = {
   to?: THREE.Vector3;
   delta?: [number, number, number];
 };
+
+// Face id per triangle, or null when this source has no answer for the mesh.
+// corners: welded corner ids, 3 per triangle; weldPos: x, y, z per welded id.
+export type FaceSource = (mesh: THREE.Mesh, triCount: number, corners: Uint32Array, weldPos: ArrayLike<number>) => Int32Array | null;

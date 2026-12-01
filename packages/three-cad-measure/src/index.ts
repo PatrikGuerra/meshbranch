@@ -1,3 +1,8 @@
 // Public API of three-cad-measure (docs/PLUGIN.md, section 5).
-// P1: empty package; the measure code moves in from src/measure in the next steps.
 export const VERSION = '0.1.0';
+
+export type { Edge, EdgeShape, Entity, Face, FaceShape, FaceSource, Row, Vertex } from './types';
+export { classifyEdge, classifyFace, eigen3 } from './classify';
+export { angleBetween, axisOf, direction, edgeCenter, maxPair, minPair, segSeg, shapeOf, type Pair } from './distance';
+export { estimatedFaces } from './estimate';
+export { arcLength, distanceRow, measure, mm } from './measure';

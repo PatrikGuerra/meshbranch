@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { arcLength, measure } from './measure';
+import { arcLength, measure, type Vertex } from 'three-cad-measure';
 import { meshTopology } from './topology';
-import type { Vertex } from './types';
 
 function withFaces(g: THREE.BufferGeometry): THREE.Mesh {
   const m = new THREE.Mesh(g);

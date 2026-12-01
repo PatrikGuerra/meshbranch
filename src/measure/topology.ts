@@ -1,7 +1,5 @@
 import * as THREE from 'three';
-import { classifyEdge, classifyFace } from './classify';
-import { estimatedFaces } from './estimate';
-import type { Edge, Face, Vertex } from './types';
+import { classifyEdge, classifyFace, estimatedFaces, type Edge, type Face, type FaceSource, type Vertex } from 'three-cad-measure';
 
 export type MeshTopology = {
   faceOfTri: Int32Array; // triangle -> index into faces (-1: none)
@@ -13,7 +11,7 @@ export type Topology = Map<THREE.Mesh, MeshTopology>;
 
 // Face id per triangle. STEP gives B-rep face ranges; STL and OBJ get faces estimated from the triangles.
 // corners: welded corner ids, 3 per triangle; weldPos: x, y, z per welded id.
-export type FaceSource = (mesh: THREE.Mesh, triCount: number, corners: Uint32Array, weldPos: ArrayLike<number>) => Int32Array | null;
+export type { FaceSource };
 
 export const brepFaces: FaceSource = (mesh, triCount) => {
   const r = mesh.userData.brepFaces as Int32Array | undefined;

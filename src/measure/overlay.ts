@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import type { Entity, Row } from './types';
+import type { Entity, Row } from 'three-cad-measure';
 
 export const COLORS = { a: 0x0d9488, b: 0xea580c };
 const ON_TOP = { depthTest: false, depthWrite: false, transparent: true };

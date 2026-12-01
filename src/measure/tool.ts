@@ -1,10 +1,9 @@
 import type * as THREE from 'three';
 import type { SceneView } from '../viewer/scene';
-import { measure } from './measure';
+import { measure, type Entity, type Row } from 'three-cad-measure';
 import { COLORS, disposeGroup, disposeOverlayCache, drawEntity, drawRows, setOverlayScale } from './overlay';
 import { pickTopology } from './picker';
 import { buildTopology, type Topology } from './topology';
-import type { Entity, Row } from './types';
 
 export type MeasureState = { a: Entity | null; b: Entity | null; hover: Entity | null; rows: Row[] };
 export type Picker = (view: SceneView, e: MouseEvent, opts: { snap: boolean; scale: number }) => Entity | null;

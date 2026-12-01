@@ -15,7 +15,7 @@ import { PartPanel } from './PartPanel';
 import { ViewToolbar, type Display } from './ViewToolbar';
 import { MeasurePanel } from './MeasurePanel';
 import { MeasureTool, type MeasureState } from '../measure/tool';
-import type { Entity } from '../measure/types';
+import type { Entity } from 'three-cad-measure';
 import { useStoredFlag } from './useStoredFlag';
 import { Viewer } from './Viewer';
 
