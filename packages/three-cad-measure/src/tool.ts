@@ -3,7 +3,7 @@ import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { MeasureHost, type HostOptions } from './host';
 import { measure } from './measure';
 import { COLORS, disposeGroup, disposeOverlayCache, drawEntity, drawRows, setOverlayScale } from './overlay';
-import { pickTopology, SNAP_PX } from './picker';
+import { pickTopology } from './picker';
 import { buildTopology, type Topology } from './topology';
 import { estimatedFaces } from './estimate';
 import type { Entity, FaceSource, Row } from './types';
@@ -161,5 +161,3 @@ export class MeasureTool extends THREE.EventDispatcher<Events> {
     this.opts.requestRender?.();
   }
 }
-
-export { SNAP_PX };

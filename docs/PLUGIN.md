@@ -77,29 +77,28 @@ Os outros arquivos (`classify`, `distance`, `estimate`, `measure`, `types`) já 
 Só isto é exportado. O resto fica interno.
 
 ```ts
-import { MeasureTool } from 'three-cad-measure';
+import { MeasureTool, estimatedFaces, faceRanges } from 'three-cad-measure';
 
 const tool = new MeasureTool({
   scene,                          // THREE.Scene onde ficam as linhas e marcas
-  camera,                         // PerspectiveCamera ou OrthographicCamera
+  camera,                         // câmera, ou função que devolve a câmera atual
   domElement: renderer.domElement,
   meshes: () => visibleMeshes,    // quais malhas podem ser medidas (função: a lista pode mudar)
   // opcionais
-  faceRanges: mesh => mesh.userData.brepFaces ?? null, // faixas de triângulos por face (STEP)
-  colors: { a: 0x0d9488, b: 0xea580c, ink: 0x111827 },
-  snap: { vertex: 10, point: 8, edge: 6 },             // raios em pixels
-  labels: true,                                        // rótulos HTML (CSS2DRenderer)
-  units: 'mm',
+  faceSources: [faceRanges(m => m.userData.brepFaces), estimatedFaces], // faces do STEP primeiro; padrão [estimatedFaces]
+  ink: 0x111827,                  // cor das linhas tracejadas e dos rótulos
+  requestRender: () => {},        // apps que desenham sob demanda
+  labelParent: element,           // onde ficam os rótulos HTML; padrão: o pai do domElement
 });
 
 tool.enabled = true;                      // liga o modo medida (cursor em cruz, eventos do mouse)
 tool.addEventListener('change', e => {    // A, B e as linhas da tabela mudaram
-  e.a; e.b; e.rows;                       // rows: { label, value, approx, delta, from, to }[]
+  e.state.a; e.state.b; e.state.rows;     // rows: { label, value, approx, delta, from, to }[]
 });
-tool.addEventListener('hover', e => {});  // opcional: o que está sob o cursor
 tool.setFocus(rowIndex);                  // destaca uma linha da tabela na cena
+tool.setInk(0xe7e9ee);                    // tema escuro
 tool.clear();
-tool.render(renderer);                    // desenha os rótulos HTML; chamar depois de renderer.render
+tool.render();                            // desenha os rótulos HTML; chamar depois de renderer.render
 tool.dispose();
 ```
 
@@ -110,6 +109,8 @@ import { buildTopology, measure } from 'three-cad-measure';
 const topo = buildTopology(meshes, diagonal);
 const rows = measure(entityA, entityB);
 ```
+
+Também exportados: `MeasureHost` e o tipo `Picker` (para trocar o modo de achar o ponto) e os tipos `Entity`, `Row`, `Vertex`, `Edge`, `Face`, `FaceSource`. Ficaram para depois: cores de A/B, raios de snap e unidades configuráveis, e o evento `hover`.
 
 Regras do pacote:
 
